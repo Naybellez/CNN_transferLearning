@@ -20,6 +20,7 @@ def plot_boxplots(all_df, acm, randomChanceLevel):
 
 
 def plot_boxplot2(all_df, acm, ChanceL1=None, ChanceL2=None):
+    sns.set_context('paper')
     order = ['8c3l','7c3l','6c3l','4c3l','3c2l','2c2l']
     df_all_copy = all_df.copy()
     mapping = {'[452, 144]' : '452 X 144', '[226, 72]' : '226 X 72', '[113, 36]' : '113 X 36', '[57, 18]' : '57 X 18', '[29, 9]' : '29 X 9'}

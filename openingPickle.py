@@ -1,8 +1,12 @@
 import pandas as pd
 import os
 
-pickle_path = "/media/noli/Expansion/P4_saves/R1/results_pkls/All_data/"
-save_path = "/media/noli/Expansion/P4_saves/R1/results_pkls/Selected_cols/"
+"""pickle_path = "/media/noli/Expansion/P4_saves/R1/results_pkls/All_data/"
+save_path = "/media/noli/Expansion/P4_saves/R1/results_pkls/Selected_cols/"""
+#pickle_path = "/media/noli/Expansion/P4_saves/lowerLR/R1/results_pkls/"
+#save_path = "/media/noli/Expansion/P4_saves/lowerLR/R1/results_pkls/selected_cols/"
+pickle_path = "/media/noli/Expansion/P4_saves/higherLR/results_pkls/"
+save_path = "/media/noli/Expansion/P4_saves/higherLR/results_pkls/selected_cols/"
 
 def load_pickles(pickle_path, modelname, resolution):
     file_name = f"{modelname}_{resolution}.pkl"

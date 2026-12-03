@@ -1,33 +1,28 @@
 
-import wandb
-#import date
 import time 
 import numpy as np
-
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 from torchvision.models import resnet18
 import re
-#from src.modelCardsP3Direction import Cards, return_card
 from src.modelCards import Cards, return_card
-import pickle
-#import Simulation_settings as SS
 from src.architectures import Squeeze
 from src.modelCardsP3Direction import get_lin_lay
 from src.functions import  ImageProcessor
-from src.modelManagment import choose_model,choose_scheduler
+from src.modelManagment import choose_model
 from src.dataPreProcessingP3Direction import get_data
 from src.dataloaderP3Direction import IDSWDataSetLoader3
-from src.fns4wandb import set_lossfn, getAcc_fromdict
+from src.fns4wandb import set_lossfn
 from src.loopsP3Direction import test_loop_batch, train_val_batch
-from src.fileManagment import save2csv, save2json
+from src.fileManagment import save2json
 from src.plotting import learning_curve, accuracy_curve
-from src.plottingP3Direction import plot_confusion
-
 import ast
 
 def run_go(GPU):
+	# Handles GPU init and _go function
+
+	# set GPU to device
 	if GPU == 0:
 		device = "cuda:0" if torch.cuda.is_available() else "cpu"
 		import SimulationSettings.Settings0 as SS 
@@ -38,19 +33,17 @@ def run_go(GPU):
 		import SimulationSettings.Settings1 as SS
 		torch.cuda.empty_cache()
 
-	#print(f"run_go:  {GPU}  {device}")
 	torch.cuda.empty_cache()
 
 	def _go(config=None):
+		# Handles model training and testing
+        # Handles looping though resolution values
+        # One run results in multiple simulation with different parameters
 
 		if len(SS.gitHASH) <1:
-		    print("YOU FORGET THE GIT HASH")
-		    return
+			print("YOU FORGET THE GIT HASH")
 		else:
-		    print('Git Hash registered')
-
-		#with wandb.init(mode="offline", config=config):  
-		#config = wandb.config
+			print('Git Hash registered')
 
 		model_name = SS.model_name
 		print(model_name)
@@ -69,22 +62,16 @@ def run_go(GPU):
 		print(type(pkl_f))
 		print( pkl_f[-15:-11])
 		print(int(re.search(r'\d+', pkl_f[-15:-11]).group()))
-		seed = int(re.search(r'\d+', pkl_f[-15:-11]).group()) #SS.seeds[seedNum] # 40:43
+		seed = int(re.search(r'\d+', pkl_f[-15:-11]).group()) 
 		res = np.unique(re.findall(r"\[.*?\]", pkl_f))
 		res = ast.literal_eval(res[1])
 		print(f"SEED: {seed} {type(seed)} | RES:  {res} {type(res)}")
 
 		resolutioncards = cards.resolutioncards
 		resolution_card = return_card(resolutioncards, key='resolution', targetValue=res)[0]
-		#print(f"resolutionCARD   {resolution_card}")
 		resolution = resolution_card['resolution']
 		pad = resolution_card['padding']
 		print(f"PAD:    {pad}")
-		#print(f"resolution     {resolution}")
-		#if res == resolution:
-		#	print("RESOLUTION MATCH")
-		#else:
-		#	print("Res MisMatch")
 		lin_lay = get_lin_lay(model_card, resolution) # returns the value of the expected size for input to fully connected layer
 		loss_type = 'MSE'
 		loss_fn = set_lossfn(loss_type)
@@ -122,34 +109,23 @@ def run_go(GPU):
 		# SELECTING THE MODEL BASED ON MODEL_NAME
 		if model_name == 'resnet18':
 			model = resnet18(weights=None, num_classes =360)#.to(device)
-			model_index = 100
 		else:
 			model = choose_model(model_name, lin_lay, dropout)
 			torch.cuda.empty_cache()
+
 		# LOAD IN MODEL STATE DICT
-		#try :
-		#	print("try except start")
 		print(pkl_f)
 		with open(SS.pklPath+pkl_f, 'rb') as f:
 			print("file opened")
-			#checkpoint = pickle.load(f)
 			checkpoint = torch.load(f, map_location=device, weights_only=True)
 		print(checkpoint.keys())
-		model.load_state_dict(checkpoint) # ['model.state_dict']
-		
-		#except:
-		#	print(f"BAD FILE \n BAD FILE:  {f} \n {pkl_f} \n BAD FILE")
+		model.load_state_dict(checkpoint)
 
-			
 		# RM LAST FC LAYER
 		model_linears = nn.Sequential(*list(model.linear_1.children())[:-2])
 		# REPLACE FC AND SOFTMAX LAYERS
 		model = nn.Sequential(model.conv_layers,nn.Flatten(), Squeeze(),model_linears, nn.Linear(100, 360), nn.Softmax(dim=0))
 		model.to(device)
-		#print("Model:  ",model)
-		# FOR increases DS size in training via augmentations (yaw augmentations) only create the DSL for test here, Train and Val in epoch loop
-		# that will give different yaw augmentations each loop
-		# if i also increase epochs, I get more unique tries for direction learning
 
 		# DATALOADING # DATALOADING # DATALOADING # DATALOADING # DATALOADING # DATALOADING # DATALOADING # DATALOADING 
 		print("Model Loaded.  \n Loading Data...")
@@ -184,16 +160,11 @@ def run_go(GPU):
 		save_dict.update({'test_predict': test_predict_list})
 		save_dict.update({'test_labels': list(y_test)})
 		# print accuracies for each stage
-		#print(' \n Train Acc: ', save_dict['train_PEAKDIST'][-1])
-		#print(' \n Val Acc: ', save_dict['val_PEAKDIST'][-1])
+
 		print(' \n Test Acc: ', test_acc)
 		print(f"len test predict  {len(save_dict['test_predict'])}")
-		#print(save_dict['test_predict'][0])
 		print(f"len labels    {len(save_dict['test_labels'])}")
-		#print(save_dict['test_labels'])
-		#import pandas as pd
-		#save_dict = pd.DataFrame(save_dict)
-		#save_dict = save_dict.explode('test_predict','test_labels')
+
 		# plotting
 		print(f"t loss    {save_dict['t_loss_list'][:5]}   {type(save_dict['t_loss_list'])}")
 		learning_curve(save_dict['t_loss_list'], save_dict['v_loss_list'], save_location=save_dict['save_location'],run_name=loop_run_name)
@@ -209,7 +180,6 @@ def run_go(GPU):
 		save_dict.update({'run time': (time.process_time() - run_start_time)})
 
 		_save_location = save_dict['save_location']
-		title = save_dict['Run']
 		save2json(save_dict, loop_run_name, _save_location)
 		print("saved to JSON")
 		#save2csv(save_dict, title, _save_location)

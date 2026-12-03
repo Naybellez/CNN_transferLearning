@@ -1,9 +1,17 @@
+# Script to explore distribution of label data 
+# - seen uneven data, how does that affect the random chance level?
+# this script explores three metrics to calculate chance level:
+# Example 1: unifromly distributed labels
+# Example 2: clustered labels
+# Example 3: model always predicts the same
 
 import numpy as np
-from StatisticallyFindingRandomChanceFUNCs import simulate_uniform_argmax, simulate_random_vector_argmax, is_hit
+from StatisticallyFindingRandomChanceFUNCs import simulate_uniform_argmax, is_hit
 import pandas as pd
 
-all_df = pd.read_pickle("/media/noli/Expansion/P4_saves/R1/results_pkls/Selected_cols/all_df.pkl")
+
+local_path = '../../../'
+all_df = pd.read_pickle(local_path+"/P4_saves/R1/results_pkls/Selected_cols/all_df.pkl")
 just_labels = all_df['test_labels']
 true_labels = [np.array(i).argmax() for i in just_labels]
 

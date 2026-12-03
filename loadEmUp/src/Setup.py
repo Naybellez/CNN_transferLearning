@@ -11,6 +11,11 @@ from src.DL_GO import run_go
 
 
 def setup(GPU):
+	# Handles calling of run_go function
+	# calls occur for every random seed
+	# simulation metics are saved in config dictionary
+	# Allows for multiple simulation to be run from one call.
+	
 	import torch
 	wandb.init(mode='offline')
 

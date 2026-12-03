@@ -1,16 +1,12 @@
+# Test Script
 # imports external
 import torch
 from torch.utils.data import DataLoader
 # imports internal
-from src.modelCardsP3Direction import get_lin_lay
-from src.functions import ImageProcessor
-from src.modelManagment import choose_model, choose_scheduler
+from src.modelManagment import choose_model
 from src.dataPreProcessingP3Direction import get_data
 from src.dataloaderP3Direction import IDSWDataSetLoader3
-from src.fns4wandb import set_lossfn, getAcc_fromdict
-from src.loopsP3Direction import test_loop_batch, MSE_metric, MAE_metric, peak_disterr_metric2, get_roughAcc
-#from src.fileManagment import learning_curve, accuracy_curve
-from src.plottingP3Direction import plot_confusion
+from src.loopsP3Direction import  MSE_metric, MAE_metric, peak_disterr_metric2, get_roughAcc
 
 
 # load model from pkl
@@ -39,7 +35,6 @@ def TEST(data, model, ss, device):
 	label_list = []
 	peakdists = []
 	peakdistMeans = []
-	baseacc_list = []
 	MSE_list = []
 	MAE_list = []
 

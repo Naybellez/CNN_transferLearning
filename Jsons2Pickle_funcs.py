@@ -5,10 +5,11 @@ import orjson
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 
+# Json files become too large to load, this script contains functions to convert them to pkl files 
+
 def sort_jsons(mainPath, folder,resolutions):
     print("sorting jsons....")
     usePath = mainPath + folder
-    #resolutions = ['[452, 144]', '[226, 72]', '[113, 36]', '[57, 18]', '[29, 9]']
     _hold = []
     _452 = []
     _226 = []
@@ -42,9 +43,6 @@ def sort_jsons(mainPath, folder,resolutions):
     print('29', len(_29))
     print('Hold', len(_hold))
     return _452, _226, _113, _57, _29
-
-
-
 
 
 def _load_json_file(path: Path) -> dict:

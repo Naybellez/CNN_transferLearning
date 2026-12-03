@@ -1,7 +1,7 @@
 # file type managment functions
+
 import os
 import csv
-import sys
 import json
 import collections
 import numpy as np
@@ -55,30 +55,8 @@ def save2csv(nested_dict, file_name, save_location:str):
     nested_dict = pd.DataFrame({k:pd.Series(v) for k,v in nested_dict0.items()})
     print("NESTED DICT   ", type(nested_dict), len(nested_dict), nested_dict.keys())
     nested_dict = pd.DataFrame(nested_dict)
-    #print("nests dict dataframe")
-    #nested_dict.explode(['test_predict', 'test_labels']).reset_index(drop=True)
-    columns = list(nested_dict.keys())
-    #print(f"columns {columns}")
     path = os.path.join(save_location, file_name +".csv")
-    #print(f"path  {path}")
-    """try:
-        with open(path, "a", newline="") as f:
-            print("opening...")
-            writer = csv.DictWriter(f, fieldnames=columns)
-            print("Writer made...")
-            # using dictwriter
-            # using writeheader function
-            if f.tell() == 0:
-                writer.writeheader()
-            writer.writerow(nested_dict)
-            print("row written")
-            f.close()"
-    except IOError as e:
-        print("I/O error({0}): {1}".format(e.errno, e.strerror))
-    except ValueError:
-              print("could not convert to string")
-    except:
-              print("unexpected error: ", sys.exc_info()[0])"""
+    
     write_header = not os.path.exists(path) or os.path.getsize(path) == 0
     nested_dict.to_csv(path, mode="a", header=write_header, index=False)
  

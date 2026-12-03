@@ -5,6 +5,8 @@ import cv2
 from src.modelCards import Cards,return_card
 import ast
 class CAMfromPickle():
+	# Create CAM images for pretrained model
+	# model weights are held in pkl file
 	print("Loading Model...")
 	def __init__(self, model_file, dir, data_path, modelname, seed, resolution, subfolder, parentDir, device, batchsize=64):
 		with open(dir+model_file, 'rb') as f:
@@ -26,6 +28,7 @@ class CAMfromPickle():
 		self.childDir = f"{self.model_name}/{self.resolution}/{self.subfolder}/"
 
 	def get_test_set(self):
+		# use model name, resolutio  and seed to recreate the test set
 		from torch.utils.data import DataLoader
 		from src.functions import ImageProcessor
 		from src.dataPreProcessingP3Direction import get_data
@@ -48,6 +51,7 @@ class CAMfromPickle():
 
 
 	def fill_model(self, model):
+		# load model weights into model
 		import torch.nn as nn
 		from src.architectures import Squeeze
 		print("Filling Model...")
@@ -63,6 +67,7 @@ class CAMfromPickle():
 		print("Model Filled")
 
 	def trans_to_image(self, img, scale):
+		# convert a torch tensor to a np array for viewing the image
 		import numpy as np
 		if isinstance(img, torch.Tensor):
 			if len(img.shape) == 4: 
@@ -80,10 +85,10 @@ class CAMfromPickle():
 		elif isinstance(img, str):
 			img = cv2.imread(img)
 			img = img * scale
-		#self.img = img
 		return img
 
 	def createCAMFig(self, save=True, num_samples=5):
+		# create a multiplot CAM figure - num_samples is the number of CAM samples to include per plot
 		import matplotlib.gridspec as gridspec
 		from pytorch_grad_cam import GradCAM
 		from pytorch_grad_cam.utils.image import show_cam_on_image
@@ -94,26 +99,26 @@ class CAMfromPickle():
 		if self.model_name == "vgg16":
 			target_layer = self.model[0]
 		else:
-			target_layer = self.model[0]#self.model.conv_layers
+			target_layer = self.model[0]
 
 		self.model.eval().to(self.device)
 		preds = []
 		labs = []
 
 		for i, batch in enumerate(self.test, 0):
-			#print(f"BATCH:   {type(batch)}    {len(batch)}")
 			tense, label, imgB, imNorm = batch
-			#print("TENSE:    ",tense.shape)
-			#print("LABEL:    ",label.shape)
-			label=label.to(self.device)
+			label = label.to(self.device)
+
 			prediction  = self.model.forward(tense.to(self.device))
-			#print("prediction", prediction.shape)
+
 			[preds.append(p.detach()) for p in prediction]
 			[labs.append(l.detach()) for l in label]
+
 			CAM = GradCAM(self.model, target_layer)
 			targets = None
 			camout = CAM(tense, targets)
 
+			# SET UP FIGURE
 			rows = min(num_samples, len(tense))
 			f = plt.figure(figsize=(10, num_samples))
 			gs = gridspec.GridSpec(nrows=num_samples, ncols=2, figure=f, hspace=0.4, wspace=0.3)
@@ -121,8 +126,9 @@ class CAMfromPickle():
 				img = self.trans_to_image(img, 1)
 				img_names.append(img)
 
-				visualisation = show_cam_on_image(img, camout[idx], use_rgb=True)
+				visualisation = show_cam_on_image(img, camout[idx], use_rgb=True) # GET CAM IMAGE
 
+				# PLACE CAM IMAGE IN FIGURE
 				if idx < num_samples:
 					ax1 = f.add_subplot(gs[idx, 0])
 					ax2 = f.add_subplot(gs[idx, 1])
@@ -138,6 +144,7 @@ class CAMfromPickle():
 
 				f.suptitle(f"{self.model_name} Res {self.resolution}", y=1)
 
+				# SAVING
 				if save:
 					if not os.path.exists(self.parentDir+self.childDir):
 						os.makedirs(self.parentDir+self.childDir)

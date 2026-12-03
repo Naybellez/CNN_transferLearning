@@ -119,12 +119,16 @@ class Cards:
                 return linlay
 
     def res2pad(self, res):
+        # takes in resolution
+        # returns associated padding value
         for r in self.resolution_cards:
             if r['resolution'] == res:
                 return r['padding']
 
 
 def get_lin_lay(model_card, resolution):
+    # takes in a model_card dictionary and target resolution
+    # Returns corresponding linear layer value
     print(f"get_lin_lay got passed resolution:  {resolution}, {type(resolution)}")
     if resolution == "[452, 144]":
         lin_lay = model_card['f_lin_lay'][0]
@@ -152,8 +156,7 @@ def get_lin_lay(model_card, resolution):
         #return lin_lay
     
 def return_card(modelcards, key:str, targetValue:str):
-    #for card in modelcards:
-    #    if card['name'] == modelname:
-    #        return card
+    # Takes in modelcards (list), key (key) and target value (value)
+    # returns target model card
     return [card for card in modelcards if str(card[key])==str(targetValue)]
         

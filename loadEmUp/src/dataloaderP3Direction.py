@@ -1,39 +1,25 @@
 # data set loader 3. adapted from IDSWDataSetLoader2 in functions.py
 # imports
-import os
 import cv2
-from PIL import Image
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')  # do this before importing pyplot
-import matplotlib.pyplot as plt
 import random
-
 import torch
+
 from torch import nn as nn
-from torch.nn import functional as F
-from torch.utils.data import DataLoader, Dataset
-from sklearn.model_selection import train_test_split
-
-import pprint
-import csv
-from datetime import date
-
+from torch.utils.data import  Dataset
 from scipy.signal.windows import gaussian
 
 
 
 
 class IDSWDataSetLoader3(Dataset):
+    # DataLoader for the directionlearning task
+    # main difference is the label creation and image augmentaiton
+
     def __init__(self, x, res,pad, av_lum, model_name,half_ciprange, std_dev, device):
         super(Dataset, self).__init__()
-
-        """if not isinstance(x, list):
-            raise TypeError(f"image paths should be in a list not {type(x)}")
-        elif x is None:
-            raise TypeError("DataLoader requires image paths")
-        if any(not isinstance(j, str) for j in x):
-            raise TypeError(f"paths should be strings not {np.unique([j for j in x])}")"""
 
         self.device = device
         self.img_path = x
@@ -46,14 +32,11 @@ class IDSWDataSetLoader3(Dataset):
         self.pad = pad
  
 
-        
-
     def __len__(self):
         return len(self.img_path)
             
     def tensoring(self, img):
         tense = torch.tensor(img, dtype=torch.float32)
-        #tense = F.normalize(tense)
         tense = tense.permute(2, 0, 1)
         return tense
 
@@ -62,7 +45,6 @@ class IDSWDataSetLoader3(Dataset):
         imgY, imgX = img.shape[0], img.shape[1]
         tensor = self.tensoring(img)
         tensor = tensor.reshape(im_chan, imgY, imgX)
-        #print(' \n to tensor SELF.DEVICE: \n ', self.device)
         tensor = tensor.to(self.device)
         return tensor
         
@@ -86,7 +68,6 @@ class IDSWDataSetLoader3(Dataset):
                 img =cv2.resize(img, (img.shape[1],h), interpolation = cv2.INTER_NEAREST)
             if img.shape[1] > w:
                 img =cv2.resize(img, (w, img.shape[0]), interpolation = cv2.INTER_NEAREST)
-            #print("bp ",img.shape)
         except Exception as e:
             print(f"Error occurred: {e}")
 
@@ -121,7 +102,6 @@ class IDSWDataSetLoader3(Dataset):
         
         img = cv2.imread(image)
         LorR = np.random.randint(2)
-        #print(f"LoR : {LorR}")
         pixelOffset = random.randint(0,int(img.shape[1]/2))  # For random rotation shifting # prod 1 or 0
         
         if LorR == 1:
@@ -129,12 +109,9 @@ class IDSWDataSetLoader3(Dataset):
             label = self.gauss_label(180+pixelOffset)
         else:
             im = self.yaw(img, -pixelOffset)
-            label = self.gauss_label(180-pixelOffset) #label = self.gauss_label(self.labels[idx])
+            label = self.gauss_label(180-pixelOffset) 
 
-        #print(f" pixel offset of  {pixelOffset}  {im.shape}")
         im = cv2.resize(im, (self.res[0], self.res[1]))
-        #print(f"resized {im.shape}")
-        #print("pad value: ",self.pad)
         if self.pad > 0: 
             im = self.padding(img=im, pad_size=self.pad)
         if vg:

@@ -112,6 +112,10 @@ class Cards:
 
 
 def get_lin_lay(model_card, resolution):
+    # Takes in model_card and resolution
+    # model_card is a dictionary
+    # resolution is used for indexing
+    # returns lineary layer value
     if resolution == [452, 144]:
         lin_lay = model_card['f_lin_lay'][0]
     elif resolution == [226, 72]:
@@ -131,8 +135,8 @@ def get_lin_lay(model_card, resolution):
     return lin_lay
     
 def return_card(modelcards, key:str, targetValue:str):
-    #for card in modelcards:
-    #    if card['name'] == modelname:
-    #        return card
-    return [card for card in modelcards if card[key]== targetValue]
+    # modelcards is a dictionary
+    # takes in a key and targetValue 
+    # returns cards where key matches target
+    return [card for card in modelcards if card[key]==targetValue]
         

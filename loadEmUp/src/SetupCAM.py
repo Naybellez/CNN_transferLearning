@@ -9,6 +9,7 @@ import re
 
 
 def setup(GPU):
+	# Setup function for repeated testing runs
 	import torch
 
 	if GPU == 0:
@@ -24,15 +25,11 @@ def setup(GPU):
 	
 		pickle_path = SS.pickle_dir+f"{model_name}/R1_{model_name}_transfer_300E/selected/"
 
-		#modelcards = cards.modelcards
 		cards = Cards()
 		modelcards = cards.modelcards
 		print(f"setup  modelname {model_name}")
 		print(f"setup  modelname[0] {model_name[0]}")
 		model_card = return_card(modelcards, key='name',targetValue=model_name)[0]
-		#print(model_card)
-
-		
 
 		# get seeds of alreadydone training runs to avoid overwriting them
 		used_seed = []
@@ -56,6 +53,7 @@ def setup(GPU):
 					print(f"seed {seed} already used, skipping file {file}")
 				else:
 					pkl_files.append(file)
+					
 		print(len(pkl_files))
 		for pickle_file in pkl_files:
 			print("loopping through pkl files")

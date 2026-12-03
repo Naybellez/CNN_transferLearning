@@ -1,41 +1,36 @@
-import os
-import random
+# Settings file for just running the test phase
 from src.modelCardsP3Direction import Cards, return_card
-from src.modelManagment import get_seeds
 from src.Test_pkls import SampleTestPkls
 import re
-import numpy as np
 import ast
 
+local_path = "/../.././../"
 def get_config(k):
 	pkl = SampleTestPkls[k]
-	dirPath = "/its/home/nn268/antvis/antvis/CNN_DirectionLearning/"
-	s_path = "/its/home/nn268/antvis/antvis/CNN_DirectionLearning/saves/"
+	dirPath = local_path+"/CNN_DirectionLearning/"
+	s_path = local_path+"/CNN_DirectionLearning/saves/"
 
-	full_path=dirPath+pkl #+"/"+pkl
-	#print(f"Full Path:   {full_path}")
-	#print(os.path.isfile(full_path))
+	full_path=dirPath+pkl 
+
 	model_name = None
 	modelnames = ["2c2l", "3c2l", "4c3l", "6c3l", "7c3l", "8c3l"]
+
 	mn = pkl[19:30]
 	print(mn)
+
 	for m in modelnames:
 		print(f"m  : {m}")
 		if m in mn:
 			print(f"{mn} in {m}")
 			model_name = m
+
 	print("New Model Name:     ", model_name)
 	print("ModelName: ",model_name)
 	tv = list(set(re.findall(r"\[(.*?)\]", pkl)))
 	tv[0] = "["+tv[0]+"]"
 	tv = ast.literal_eval(tv[0])
-	#print(f"tv    1    {tv}    {type(tv)}")
 	pkl_seed = int(re.search(r'\d+', pkl[-12:]).group())
 	print(f"Model name    {model_name}, {type(model_name)}")
-	#print(f"tv        {tv}     {type(tv)}")
-	#if not os.path.exists(full_path):
-	#	os.makedirs(full_path)
-	save_location=full_path
 
 	cards = Cards()
 	modelcards =cards.modelcards
@@ -52,8 +47,7 @@ def get_config(k):
 	dropout = modelcard['dropout']
 
 	settings_dict = {
-	"data_path": "/its/home/nn268/antvis/antvis/optics/NC_IDSW/",
-
+	"data_path": local_path+"/optics/NC_IDSW/",
 
 	"epochs": 300,
 	"lr": "1e-4",

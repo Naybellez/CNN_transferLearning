@@ -14,6 +14,7 @@ def setup(GPU):
     count = 0
     print("set up len seeds: ",len(SS.seeds))
     while count <= len(SS.seeds):
+        # Repeat simualtion for each seed in random seed list
         run_p1r(GPU)
         print("ran")
         count +=1

@@ -3,6 +3,7 @@ import pandas as pd
 import os
 
 def oneBIGdf(pickle_path:str, modelnames:list):
+    # Concats dataframes into one large dataframe
     hold = []
     for modelname in modelnames:
         file_name = f"{modelname}_SC2.pkl"

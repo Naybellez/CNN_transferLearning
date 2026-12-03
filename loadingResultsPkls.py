@@ -1,8 +1,8 @@
 import pandas as pd
 import os
 
-
-mainPath = "/media/noli/Expansion/P4_saves/R1/"
+local_path= '.././../'
+mainPath = local_path+"/P4_saves/R1/"
 pkl_folder = "results_pkls/"
 
 for file in os.listdir(mainPath+pkl_folder):

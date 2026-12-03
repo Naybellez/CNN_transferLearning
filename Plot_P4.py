@@ -1,25 +1,10 @@
-
+# PLOTTING FUNCTIONS
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import seaborn as sns
 
-def plot_boxplots(all_df, acm, randomChanceLevel):
-    # acm: accuracy measure
-    order = ['8c3l','7c3l','4c3l','3c2l','2c2l']
-    df_all_copy = all_df.copy()
-    mapping = {'[452, 144]' : '452 X 144', '[226, 72]' : '226 X 72', '[113, 36]' : '113 X 36', '[57, 18]' : '57 X 18', '[29, 9]' : '29 X 9'}
-    df_all_copy['resolution'] = df_all_copy['resolution'].map(mapping)
-
-    g = sns.FacetGrid(df_all_copy, col="resolution", hue="model_name", height=4, aspect=1.5, col_wrap=3).map(sns.boxplot, "model_name", acm).add_legend()
-    if acm == 'TESTAccBase':
-        g.set_axis_labels("Model Name", "Base Accuracy")
-        g.map(plt.axhline, y=randomChanceLevel, ls='--', c='lightcoral', label='Chance Level')
-    elif acm == 'TESTAccPeakDist':
-        g.set_axis_labels("Model Name", "Peak Dist")
-    plt.show()
-
-
 def plot_boxplot2(all_df, acm, ChanceL1=None, ChanceL2=None):
+    # using matplotlib.pyplot and seaborn
     sns.set_context('paper')
     order = ['8c3l','7c3l','6c3l','4c3l','3c2l','2c2l']
     df_all_copy = all_df.copy()

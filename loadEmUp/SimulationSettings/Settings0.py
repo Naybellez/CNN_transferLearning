@@ -1,21 +1,18 @@
 import os
-from src.modelCards import Cards, return_card
-import random
 
-
-save_dir  = "/media/noli/Expansion/P4_saves/"
-data_path ="/home/noli/Documents/Nay/NC_IDSW/N2CenterR1_SCenter/IDSW_ds2324_N/" # "/home/noli/Documents/Nay/NC_IDSW/"#"/its/home/nn268/antvis/antvis/optics/NC_IDSW/"
+local_path = '../../../'
+save_dir  = local_path+"/P4_saves/"
+data_path =local_path+"/NC_IDSW/N2CenterR1_SCenter/IDSW_ds2324_N/" 
 gitHASH = " 32d139c134ef0530871dc082bae2923877f71936"
 
-model_name = '3c2l'
-
-pklPath = f"/media/noli/Expansion/P1_saves/P1R/{model_name}/selectedPKLs/" #f"/its/home/nn268/antvis/antvis/transferLearning/P4_transferLearning/P1_Returns/saves/P1R/{model_name}/"
+model_name = '3c2l' # Replace with model to train
+pklPath = local_path+f"/P1_saves/P1R/{model_name}/selectedPKLs/" 
 
 epochs = 300
 tv = "R1"
 learning_rate = 1e-4
 
-batchsize = 64
+batchsize = 64 # 32 # Replace with 32 for 6c3l
 half_ciprange = 22 # (roughly half of 45)
 std_dev = 7
 

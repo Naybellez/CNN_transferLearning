@@ -6,17 +6,9 @@ from src.fileManagment import save2csv
 
 import os
 
-# set device
-#if GPU == 0:
-#	device = "cuda:0" if torch.cuda.is_available() else "cpu"
-#	import SimulationSettings.SettingsTest as ss
-#	torch.cuda.empty_cache()
-#elif GPU == 1:
-#	device = "cuda:1" if torch.cuda/is_available() else "cpu"
-#	import SimulationSettings.SettingsTest as ss
-#	torch.cuda.empy_cache()
-
 def run_TEST(device, ss):
+	# TEST LOOP FOR PRETRAINED MODELS
+	
 	# get model
 	model_card = ss['modelcard']
 	print(model_card)
